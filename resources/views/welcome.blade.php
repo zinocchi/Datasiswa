@@ -3,256 +3,321 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tambah Data Siswa SMK</title>
+    <title>Dashboard Data Siswa SMK</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
+
 <body class="bg-gray-100">
-    <div class="container mx-auto px-4 py-8">
-        <div class="max-w-4xl mx-auto bg-white rounded-xl shadow-md overflow-hidden">
-            <!-- Header -->
-            <div class="bg-blue-600 px-6 py-4">
-                <h1 class="text-2xl font-bold text-white">
-                    <i class="fas fa-user-plus mr-2"></i>Tambah Data Siswa SMK
+    <!-- Header -->
+    <header class="bg-blue-600 text-white shadow-md">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold">
+                    <i class="fas fa-graduation-cap mr-2"></i>SMK Dashboard
                 </h1>
+                <p class="text-blue-100 text-sm">Manajemen Data Siswa</p>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-right">
+                    <p class="font-medium">Admin</p>
+                    <p class="text-blue-100 text-sm">Administrator</p>
+                </div>
+                <div class="w-10 h-10 bg-blue-500 rounded-full flex items-center justify-center">
+                    <i class="fas fa-user"></i>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <div class="container mx-auto px-4 py-8">
+        <!-- Notifikasi Success -->
+        @if(session('success'))
+            <div class="mb-6 p-4 bg-green-100 border border-green-400 text-green-700 rounded-lg">
+                <div class="flex items-center">
+                    <i class="fas fa-check-circle mr-2"></i>
+                    <span>{{ session('success') }}</span>
+                </div>
+            </div>
+        @endif
+
+        <!-- Statistik -->
+        {{-- <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-500 text-sm">Total Siswa</p>
+                        <h3 class="text-2xl font-bold mt-1">{{ $students->count() }}</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-users text-blue-600 text-xl"></i>
+                    </div>
+                </div>
             </div>
 
-            <!-- Form -->
-            <form class="p-6">
-                <!-- Data Pribadi -->
-                <div class="mb-8">
-                    <h2 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">
-                        <i class="fas fa-user mr-2 text-blue-500"></i>Data Pribadi
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-500 text-sm">Siswa Aktif</p>
+                        <h3 class="text-2xl font-bold mt-1">{{ $students->where('status', 'Aktif')->count() }}</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-green-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user-check text-green-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-500 text-sm">Siswa Lulus</p>
+                        <h3 class="text-2xl font-bold mt-1">{{ $students->where('status', 'Lulus')->count() }}</h3>
+                    </div>
+                    <div class="w-12 h-12 bg-purple-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-user-graduate text-purple-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-xl shadow p-6">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-gray-500 text-sm">Jurusan Terbanyak</p>
+                        <h3 class="text-lg font-bold mt-1">
+                            @php
+                                $jurusanCount = $students->groupBy('jurusan')->map->count();
+                                $topJurusan = $jurusanCount->sortDesc()->keys()->first() ?? '-';
+                            @endphp
+                            {{ Str::limit($topJurusan, 15) }}
+                        </h3>
+                    </div>
+                    <div class="w-12 h-12 bg-yellow-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-chart-bar text-yellow-600 text-xl"></i>
+                    </div>
+                </div>
+            </div>
+        </div> --}}
+
+        <!-- Filter dan Pencarian -->
+        <div class="bg-white rounded-xl shadow-md overflow-hidden mb-6">
+            <div class="px-6 py-4 border-b">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
+                    <h2 class="text-xl font-semibold text-gray-700">
+                        <i class="fas fa-list mr-2 text-blue-500"></i>Data Siswa
                     </h2>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Nama Lengkap -->
-                        <div>
-                            <label for="nama" class="block text-sm font-medium text-gray-700 mb-1">Nama Lengkap</label>
-                            <input type="text" id="nama" name="nama" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Masukkan nama lengkap">
-                        </div>
-
-                        <!-- NISN -->
-                        <div>
-                            <label for="nisn" class="block text-sm font-medium text-gray-700 mb-1">NISN</label>
-                            <input type="text" id="nisn" name="nisn" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Nomor Induk Siswa Nasional">
-                        </div>
-
-                        <!-- Tempat Lahir -->
-                        <div>
-                            <label for="tempat_lahir" class="block text-sm font-medium text-gray-700 mb-1">Tempat Lahir</label>
-                            <input type="text" id="tempat_lahir" name="tempat_lahir" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Kota tempat lahir">
-                        </div>
-
-                        <!-- Tanggal Lahir -->
-                        <div>
-                            <label for="tanggal_lahir" class="block text-sm font-medium text-gray-700 mb-1">Tanggal Lahir</label>
-                            <input type="date" id="tanggal_lahir" name="tanggal_lahir" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                        </div>
-
-                        <!-- Jenis Kelamin -->
-                        <div>
-                            <label class="block text-sm font-medium text-gray-700 mb-1">Jenis Kelamin</label>
-                            <div class="flex space-x-4 mt-2">
-                                <label class="inline-flex items-center">
-                                    <input type="radio" name="jenis_kelamin" value="L" class="text-blue-600 focus:ring-blue-500">
-                                    <span class="ml-2">Laki-laki</span>
-                                </label>
-                                <label class="inline-flex items-center">
-                                    <input type="radio" name="jenis_kelamin" value="P" class="text-blue-600 focus:ring-blue-500">
-                                    <span class="ml-2">Perempuan</span>
-                                </label>
+                    <div class="flex flex-col md:flex-row space-y-2 md:space-y-0 md:space-x-4 w-full md:w-auto">
+                        <form method="GET" action="{{ route('students.index') }}" class="flex space-x-2">
+                            <div class="relative">
+                                <input type="text" name="search" placeholder="Cari siswa..."
+                                    value="{{ request('search') }}"
+                                    class="w-full md:w-64 px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <i class="fas fa-search absolute right-3 top-3 text-gray-400"></i>
                             </div>
-                        </div>
 
-                        <!-- Agama -->
-                        <div>
-                            <label for="agama" class="block text-sm font-medium text-gray-700 mb-1">Agama</label>
-                            <select id="agama" name="agama" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="">Pilih Agama</option>
-                                <option value="Islam">Islam</option>
-                                <option value="Kristen">Kristen</option>
-                                <option value="Katolik">Katolik</option>
-                                <option value="Hindu">Hindu</option>
-                                <option value="Buddha">Buddha</option>
-                                <option value="Konghucu">Konghucu</option>
-                            </select>
-                        </div>
+                            <button type="submit"
+                                class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                Cari
+                            </button>
+                        </form>
+
+                        <a href="{{ route('students.create') }}"
+                            class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 flex items-center justify-center">
+                            <i class="fas fa-user-plus mr-2"></i>Tambah Siswa
+                        </a>
                     </div>
                 </div>
+            </div>
 
-                <!-- Data Sekolah -->
-                <div class="mb-8">
-                    <h2 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">
-                        <i class="fas fa-school mr-2 text-green-500"></i>Data Sekolah
-                    </h2>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Jurusan -->
+            <!-- Filter -->
+            <div class="px-6 py-4 bg-gray-50 border-b">
+                <form method="GET" action="{{ route('students.index') }}">
+                    <div class="flex flex-col md:flex-row space-y-4 md:space-y-0 md:space-x-6">
                         <div>
-                            <label for="jurusan" class="block text-sm font-medium text-gray-700 mb-1">Jurusan</label>
-                            <select id="jurusan" name="jurusan" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="">Pilih Jurusan</option>
-                                <option value="Teknik Komputer dan Jaringan">Teknik Komputer dan Jaringan</option>
-                                <option value="Rekayasa Perangkat Lunak">Rekayasa Perangkat Lunak</option>
-                                <option value="Multimedia">Multimedia</option>
-                                <option value="Teknik Kendaraan Ringan">Teknik Kendaraan Ringan</option>
-                                <option value="Teknik Pemesinan">Teknik Pemesinan</option>
-                                <option value="Akuntansi">Akuntansi</option>
-                                <option value="Pemasaran">Pemasaran</option>
-                                <option value="Tata Boga">Tata Boga</option>
-                                <option value="Tata Busana">Tata Busana</option>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Filter Kelas</label>
+                            <select name="kelas" class="w-full md:w-40 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Semua Kelas</option>
+                                <option value="X" {{ request('kelas') == 'X' ? 'selected' : '' }}>X (Sepuluh)</option>
+                                <option value="XI" {{ request('kelas') == 'XI' ? 'selected' : '' }}>XI (Sebelas)</option>
+                                <option value="XII" {{ request('kelas') == 'XII' ? 'selected' : '' }}>XII (Dua Belas)</option>
                             </select>
                         </div>
 
-                        <!-- Kelas -->
                         <div>
-                            <label for="kelas" class="block text-sm font-medium text-gray-700 mb-1">Kelas</label>
-                            <select id="kelas" name="kelas" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="">Pilih Kelas</option>
-                                <option value="X">X (Sepuluh)</option>
-                                <option value="XI">XI (Sebelas)</option>
-                                <option value="XII">XII (Dua Belas)</option>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Filter Jurusan</label>
+                            <select name="jurusan" class="w-full md:w-48 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Semua Jurusan</option>
+                                @foreach($students->pluck('jurusan')->unique() as $jurusan)
+                                    @if($jurusan)
+                                        <option value="{{ $jurusan }}" {{ request('jurusan') == $jurusan ? 'selected' : '' }}>
+                                            {{ $jurusan }}
+                                        </option>
+                                    @endif
+                                @endforeach
                             </select>
                         </div>
 
-                        <!-- Tahun Masuk -->
                         <div>
-                            <label for="tahun_masuk" class="block text-sm font-medium text-gray-700 mb-1">Tahun Masuk</label>
-                            <input type="number" id="tahun_masuk" name="tahun_masuk" min="2000" max="2030" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Tahun masuk sekolah">
-                        </div>
-
-                        <!-- Status -->
-                        <div>
-                            <label for="status" class="block text-sm font-medium text-gray-700 mb-1">Status</label>
-                            <select id="status" name="status" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
-                                <option value="">Pilih Status</option>
-                                <option value="Aktif">Aktif</option>
-                                <option value="Lulus">Lulus</option>
-                                <option value="Pindah">Pindah</option>
-                                <option value="Drop Out">Drop Out</option>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">Filter Status</label>
+                            <select name="status" class="w-full md:w-40 px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500">
+                                <option value="">Semua Status</option>
+                                <option value="Aktif" {{ request('status') == 'Aktif' ? 'selected' : '' }}>Aktif</option>
+                                <option value="Lulus" {{ request('status') == 'Lulus' ? 'selected' : '' }}>Lulus</option>
+                                <option value="Pindah" {{ request('status') == 'Pindah' ? 'selected' : '' }}>Pindah</option>
+                                <option value="Drop Out" {{ request('status') == 'Drop Out' ? 'selected' : '' }}>Drop Out</option>
                             </select>
                         </div>
-                    </div>
-                </div>
 
-                <!-- Data Orang Tua / Wali -->
-                <div class="mb-8">
-                    <h2 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">
-                        <i class="fas fa-users mr-2 text-purple-500"></i>Data Orang Tua / Wali
-                    </h2>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Nama Ayah -->
-                        <div>
-                            <label for="nama_ayah" class="block text-sm font-medium text-gray-700 mb-1">Nama Ayah</label>
-                            <input type="text" id="nama_ayah" name="nama_ayah" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Nama lengkap ayah">
-                        </div>
-
-                        <!-- Nama Ibu -->
-                        <div>
-                            <label for="nama_ibu" class="block text-sm font-medium text-gray-700 mb-1">Nama Ibu</label>
-                            <input type="text" id="nama_ibu" name="nama_ibu" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Nama lengkap ibu">
-                        </div>
-
-                        <!-- Pekerjaan Ayah -->
-                        <div>
-                            <label for="pekerjaan_ayah" class="block text-sm font-medium text-gray-700 mb-1">Pekerjaan Ayah</label>
-                            <input type="text" id="pekerjaan_ayah" name="pekerjaan_ayah" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Pekerjaan ayah">
-                        </div>
-
-                        <!-- Pekerjaan Ibu -->
-                        <div>
-                            <label for="pekerjaan_ibu" class="block text-sm font-medium text-gray-700 mb-1">Pekerjaan Ibu</label>
-                            <input type="text" id="pekerjaan_ibu" name="pekerjaan_ibu" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Pekerjaan ibu">
-                        </div>
-
-                        <!-- Alamat Orang Tua -->
-                        <div class="md:col-span-2">
-                            <label for="alamat_ortu" class="block text-sm font-medium text-gray-700 mb-1">Alamat Orang Tua</label>
-                            <textarea id="alamat_ortu" name="alamat_ortu" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Alamat lengkap orang tua"></textarea>
-                        </div>
-
-                        <!-- No. Telepon Orang Tua -->
-                        <div>
-                            <label for="telepon_ortu" class="block text-sm font-medium text-gray-700 mb-1">No. Telepon Orang Tua</label>
-                            <input type="text" id="telepon_ortu" name="telepon_ortu" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Nomor telepon yang dapat dihubungi">
+                        <div class="flex items-end space-x-2">
+                            <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <i class="fas fa-filter mr-2"></i>Terapkan
+                            </button>
+                            <a href="{{ route('students.index') }}" class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300 focus:outline-none focus:ring-2 focus:ring-gray-500">
+                                <i class="fas fa-redo mr-2"></i>Reset
+                            </a>
                         </div>
                     </div>
+                </form>
+            </div>
+
+            <!-- Tabel Data Siswa -->
+            <div class="overflow-x-auto">
+                <table class="w-full">
+                    <thead class="bg-gray-50">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Nama Siswa
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                NISN
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Jurusan
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Kelas
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Status
+                            </th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">
+                                Aksi
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="bg-white divide-y divide-gray-200">
+                        @forelse($students as $student)
+                        <tr class="hover:bg-gray-50">
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="flex items-center">
+                                    <div class="flex-shrink-0 h-10 w-10 {{ $student->jenis_kelamin == 'L' ? 'bg-blue-100' : 'bg-pink-100' }} rounded-full flex items-center justify-center">
+                                        <i class="fas fa-user {{ $student->jenis_kelamin == 'L' ? 'text-blue-600' : 'text-pink-600' }}"></i>
+                                    </div>
+                                    <div class="ml-4">
+                                        <div class="text-sm font-medium text-gray-900">{{ $student->nama_lengkap }}</div>
+                                        <div class="text-sm text-gray-500">
+                                            {{ $student->jenis_kelamin == 'L' ? 'Laki-laki' : 'Perempuan' }}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ $student->nisn }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <div class="text-sm text-gray-900">{{ $student->jurusan }}</div>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                    {{ $student->kelas }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                @php
+                                    $statusColors = [
+                                        'Aktif' => 'bg-green-100 text-green-800',
+                                        'Lulus' => 'bg-purple-100 text-purple-800',
+                                        'Pindah' => 'bg-yellow-100 text-yellow-800',
+                                        'Drop Out' => 'bg-red-100 text-red-800'
+                                    ];
+                                    $colorClass = $statusColors[$student->status] ?? 'bg-gray-100 text-gray-800';
+                                @endphp
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full {{ $colorClass }}">
+                                    {{ $student->status }}
+                                </span>
+                            </td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-medium">
+                                <div class="flex space-x-2">
+                                    <a href="{{ route('students.show', $student->id) }}"
+                                       class="text-blue-600 hover:text-blue-900" title="Lihat Detail">
+                                        <i class="fas fa-eye"></i>
+                                    </a>
+                                    <a href="{{ route('students.edit', $student->id) }}"
+                                       class="text-yellow-600 hover:text-yellow-900" title="Edit">
+                                        <i class="fas fa-edit"></i>
+                                    </a>
+                                    <form action="{{ route('students.destroy', $student->id) }}" method="POST" class="inline">
+                                        @csrf
+                                        @method('DELETE')
+                                        <button type="submit"
+                                                class="text-red-600 hover:text-red-900"
+                                                title="Hapus"
+                                                onclick="return confirm('Apakah Anda yakin ingin menghapus data siswa ini?')">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                        @empty
+                        <tr>
+                            <td colspan="6" class="px-6 py-4 text-center text-gray-500">
+                                <i class="fas fa-inbox text-4xl mb-2 text-gray-300"></i>
+                                <p>Tidak ada data siswa ditemukan.</p>
+                            </td>
+                        </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            @if($students->hasPages())
+            <div class="px-6 py-4 bg-gray-50 border-t flex items-center justify-between">
+                <div class="text-sm text-gray-700">
+                    Menampilkan <span class="font-medium">{{ $students->firstItem() }}</span>
+                    sampai <span class="font-medium">{{ $students->lastItem() }}</span>
+                    dari <span class="font-medium">{{ $students->total() }}</span> siswa
                 </div>
-
-                <!-- Data Alamat & Kontak -->
-                <div class="mb-8">
-                    <h2 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">
-                        <i class="fas fa-address-card mr-2 text-yellow-500"></i>Data Alamat & Kontak
-                    </h2>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <!-- Alamat Siswa -->
-                        <div class="md:col-span-2">
-                            <label for="alamat_siswa" class="block text-sm font-medium text-gray-700 mb-1">Alamat Siswa</label>
-                            <textarea id="alamat_siswa" name="alamat_siswa" rows="3" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Alamat lengkap siswa (jika berbeda dengan orang tua)"></textarea>
-                        </div>
-
-                        <!-- Email -->
-                        <div>
-                            <label for="email" class="block text-sm font-medium text-gray-700 mb-1">Email</label>
-                            <input type="email" id="email" name="email" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Alamat email siswa">
-                        </div>
-
-                        <!-- No. Telepon -->
-                        <div>
-                            <label for="telepon" class="block text-sm font-medium text-gray-700 mb-1">No. Telepon/HP</label>
-                            <input type="text" id="telepon" name="telepon" class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500" placeholder="Nomor telepon/HP siswa">
-                        </div>
-                    </div>
+                <div class="flex space-x-2">
+                    {{ $students->links() }}
                 </div>
-
-                <!-- Upload Foto -->
-                <div class="mb-8">
-                    <h2 class="text-xl font-semibold text-gray-700 mb-4 border-b pb-2">
-                        <i class="fas fa-camera mr-2 text-red-500"></i>Upload Foto
-                    </h2>
-
-                    <div class="flex items-center justify-center w-full">
-                        <label for="foto" class="flex flex-col items-center justify-center w-full h-64 border-2 border-gray-300 border-dashed rounded-lg cursor-pointer bg-gray-50 hover:bg-gray-100">
-                            <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                                <i class="fas fa-cloud-upload-alt text-3xl text-gray-400 mb-3"></i>
-                                <p class="mb-2 text-sm text-gray-500"><span class="font-semibold">Klik untuk upload</span> atau drag and drop</p>
-                                <p class="text-xs text-gray-500">PNG, JPG, JPEG (Maks. 2MB)</p>
-                            </div>
-                            <input id="foto" name="foto" type="file" class="hidden" accept="image/*" />
-                        </label>
-                    </div>
-                </div>
-
-                <!-- Tombol Aksi -->
-                <div class="flex justify-end space-x-4 pt-4 border-t">
-                    <button type="reset" class="px-6 py-2 border border-gray-300 rounded-lg text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500">
-                        <i class="fas fa-redo mr-2"></i>Reset
-                    </button>
-                    <button type="submit" class="px-6 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500">
-                        <i class="fas fa-save mr-2"></i>Simpan Data
-                    </button>
-                </div>
-            </form>
+            </div>
+            @endif
         </div>
     </div>
 
-    <script>
-        document.getElementById('foto').addEventListener('change', function(e) {
-            const fileName = e.target.files[0]?.name;
-            if (fileName) {
-                const label = document.querySelector('label[for="foto"]');
-                label.innerHTML = `
-                    <div class="flex flex-col items-center justify-center pt-5 pb-6">
-                        <i class="fas fa-file-image text-3xl text-green-500 mb-3"></i>
-                        <p class="mb-2 text-sm text-gray-500">${fileName}</p>
-                        <p class="text-xs text-gray-500">Klik untuk mengganti foto</p>
-                    </div>
-                `;
-            }
-        });
-    </script>
+    <!-- Footer -->
+    <footer class="bg-white border-t mt-8">
+        <div class="container mx-auto px-4 py-6">
+            <div class="flex flex-col md:flex-row justify-between items-center">
+                <div class="text-gray-600 text-sm">
+                    &copy; 2023 SMK Dashboard. All rights reserved.
+                </div>
+                <div class="flex space-x-4 mt-4 md:mt-0">
+                    <a href="#" class="text-gray-500 hover:text-gray-700">
+                        <i class="fab fa-facebook"></i>
+                    </a>
+                    <a href="#" class="text-gray-500 hover:text-gray-700">
+                        <i class="fab fa-twitter"></i>
+                    </a>
+                    <a href="#" class="text-gray-500 hover:text-gray-700">
+                        <i class="fab fa-instagram"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </footer>
 </body>
 </html>

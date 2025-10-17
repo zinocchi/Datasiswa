@@ -6,10 +6,7 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
-    public function up(): void
+    public function up()
     {
         Schema::create('students', function (Blueprint $table) {
             $table->id();
@@ -17,25 +14,26 @@ return new class extends Migration
             $table->string('nisn', 20)->unique();
             $table->string('tempat_lahir', 50);
             $table->date('tanggal_lahir');
+            $table->enum('jenis_kelamin', ['L', 'P']);
             $table->string('agama', 30);
-            $table->enum('jenis_kelamin', ['Laki-laki', 'Perempuan']);
-            $table->string('jurusan', 50);
+            $table->string('jurusan', 100);
             $table->string('kelas', 20);
+            $table->integer('tahun_masuk');
+            $table->string('status', 20);
             $table->string('nama_ayah', 100);
             $table->string('pekerjaan_ayah', 100);
             $table->string('nama_ibu', 100);
             $table->string('pekerjaan_ibu', 100);
             $table->text('alamat_ortu');
-            $table->string('no_telp_ortu', 20);
+            $table->string('telepon_ortu', 20);
+            $table->text('alamat_siswa')->nullable();
+            $table->string('email', 100)->nullable();
+            $table->string('telepon', 20)->nullable();
             $table->timestamps();
-
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
-    public function down(): void
+    public function down()
     {
         Schema::dropIfExists('students');
     }
