@@ -2,37 +2,28 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class Student extends Model
 {
-    use HasFactory;
+    protected $table = 'students';
+
 
     protected $fillable = [
+        'nis',
         'nama_lengkap',
-        'nisn',
-        'tempat_lahir',
-        'tanggal_lahir',
         'jenis_kelamin',
-        'agama',
-        'jurusan',
-        'kelas',
-        'tahun_masuk',
-        'status',
-        'nama_ayah',
-        'pekerjaan_ayah',
-        'nama_ibu',
-        'pekerjaan_ibu',
-        'alamat_ortu',
-        'telepon_ortu',
-        'alamat_siswa',
+        'alamat',
+        'kelas_id',
+        'tanggal_lahir',
         'email',
-        'telepon'
+        'agama',
+        'no_hp'
     ];
 
-    protected $casts = [
-        'tanggal_lahir' => 'date',
-        'tahun_masuk' => 'integer',
-    ];
+    public function kelas(): BelongsTo
+    {
+        return $this->belongsTo(Kelas::class, 'kelas_id');
+    }
 }
