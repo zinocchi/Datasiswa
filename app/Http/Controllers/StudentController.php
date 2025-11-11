@@ -12,26 +12,25 @@ use Exception;
 
 class StudentController extends Controller
 {
-    /**
-     */
-    public function index($kelas): View
+
+    public function index(Request $request): View
     {
-        $kelasModel = Kelas::where('nama_kelas', $kelas)->firstOrFail();
+        $query = Student::orderBy('nama_lengkap');
 
-        try {
-            $siswa = Student::where('kelas_id', $kelasModel->id)
-                ->orderBy('nama_lengkap')
-                ->get();
-
-            return view('students.index', compact('siswa', 'kelasModel'));
-        } catch (Exception $e) {
-            logger()->error('Error fetching students data: ' . $e->getMessage());
-            return view('students.index', [
-                'siswa' => collect(),
-                'kelasModel' => $kelasModel,
-                'error' => 'Gagal memuat data siswa'
-            ]);
+        if ($request->has('search')) {
+            $search = $request->input('search');
+            $query->where('nama_lengkap', 'like', '%' . $search . '%')
+                  ->orWhere('nis', 'like', '%' . $search . '%')
+                  ->orWhere('email', 'like', '%' . $search . '%');
         }
+        $kelasNama = $request->route('kelas');
+        $kelasModel = Kelas::where('nama_kelas', $kelasNama)->first();
+
+        return view('students.index', [
+            'students' => $query->where('kelas_id', $kelasModel->id)->get(),
+            'kelasModel' => $kelasModel,
+            'search' => $request->input('search', ''),
+        ]);
     }
 
     /**

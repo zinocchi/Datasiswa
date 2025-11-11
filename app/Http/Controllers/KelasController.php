@@ -12,10 +12,19 @@ use Exception;
 class KelasController extends Controller
 {
 
-    public function index(): View
+    public function index(Request $request): View
     {
         try {
-            $semuaKelas = Kelas::orderBy('nama_kelas')->get();
+            $query = Kelas::orderBy('nama_kelas' );
+
+            if ($request->has('search')) {
+                $search = $request->input('search');
+                $query->where('nama_kelas', 'like', '%' . $search . '%')
+                      ->orWhere('wali_kelas', 'like', '%' . $search . '%')
+                      ->orWhere('ruang_kelas', 'like', '%' . $search . '%');
+            }
+
+            $semuaKelas = $query->get();
 
             return view('kelas.index', compact('semuaKelas'));
         } catch (Exception $e) {
@@ -25,6 +34,7 @@ class KelasController extends Controller
                 'error' => 'Gagal memuat data kelas'
             ]);
         }
+
     }
 
 

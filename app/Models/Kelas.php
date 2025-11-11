@@ -15,14 +15,6 @@ class Kelas extends Model
         'ruang_kelas'
     ];
 
-    // Jika ada relasi dengan siswa, uncomment berikut:
-    /*
-    // public function siswa()
-    // {
-    //     return $this->hasMany(Siswa::class, 'kelas_id');
-    // }
-    */
-
     public function students()
     {
         return $this->hasMany(Student::class, 'kelas_id');
