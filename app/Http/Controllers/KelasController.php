@@ -15,13 +15,13 @@ class KelasController extends Controller
     public function index(Request $request): View
     {
         try {
-            $query = Kelas::orderBy('nama_kelas' );
+            $query = Kelas::orderBy('nama_kelas');
 
             if ($request->has('search')) {
                 $search = $request->input('search');
                 $query->where('nama_kelas', 'like', '%' . $search . '%')
-                      ->orWhere('wali_kelas', 'like', '%' . $search . '%')
-                      ->orWhere('ruang_kelas', 'like', '%' . $search . '%');
+                    ->orWhere('wali_kelas', 'like', '%' . $search . '%')
+                    ->orWhere('ruang_kelas', 'like', '%' . $search . '%');
             }
 
             $semuaKelas = $query->get();
@@ -34,7 +34,6 @@ class KelasController extends Controller
                 'error' => 'Gagal memuat data kelas'
             ]);
         }
-
     }
 
 
@@ -112,11 +111,20 @@ class KelasController extends Controller
     }
 
 
+
     public function destroy(Kelas $kelas): RedirectResponse
     {
-        $kelas = \App\Models\Kelas::find($kelas->id);
+        $kelas->loadCount('students');
+
+       if ($kelas->students_count > 0) {
+            return redirect()->route('kelas.index')
+                ->with('error', 'Kelas tidak dapat dihapus karena masih memiliki siswa.');
+        }
+
         $kelas->delete();
+
         return redirect()->route('kelas.index')
             ->with('success', 'Data kelas berhasil dihapus.');
     }
+    
 }

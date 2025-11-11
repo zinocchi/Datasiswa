@@ -7,84 +7,246 @@
     <title>Edit Kelas - {{ $kelas->nama_kelas }}</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+        * {
+            font-family: 'Inter', sans-serif;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+
+        .animate-slide-up {
+            animation: slideUp 0.5s ease-out;
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+        }
+
+        .input-focus:focus {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(99, 102, 241, 0.15);
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        }
+
+        .form-card {
+            transition: all 0.3s ease;
+        }
+    </style>
 </head>
 
-<body class="bg-gray-50 min-h-screen">
-    <div class="container mx-auto px-4 py-8 max-w-2xl">
-        <div class="flex items-center mb-8">
-            <a href="{{ route('kelas.index') }}" class="text-blue-500 hover:text-blue-700 mr-4 transition duration-200">
-                <i class="fas fa-arrow-left text-xl"></i>
-            </a>
-            <h1 class="text-3xl font-bold text-gray-800">Edit Kelas</h1>
+<body class="min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-3xl">
+
+        <!-- Clean Minimalist Header -->
+        <div class="mb-8 animate-slide-up">
+            <div class="flex items-center gap-3 mb-2">
+                <a href="{{ route('kelas.index') }}"
+                    class="text-gray-400 hover:text-gray-600 transition-colors">
+                    <i class="fas fa-arrow-left"></i>
+                </a>
+                <div class="h-8 w-px bg-gray-300"></div>
+                <span class="text-sm text-gray-500 font-medium">Kembali ke Daftar Kelas</span>
+            </div>
+            <h1 class="text-4xl font-bold text-gray-900 tracking-tight">Edit Kelas</h1>
+            <p class="text-gray-500 mt-2 font-medium">{{ $kelas->nama_kelas }}</p>
         </div>
 
+        <!-- Alert Messages -->
         @if ($errors->any())
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
-                <ul class="list-disc list-inside">
-                    @foreach ($errors->all() as $error)
-                        <li>{{ $error }}</li>
-                    @endforeach
-                </ul>
+            <div class="mb-6 animate-fade-in">
+                <div class="glass-effect border-l-4 border-red-500 text-red-700 px-6 py-4 rounded-xl shadow-sm">
+                    <div class="flex items-start gap-3">
+                        <div class="bg-red-100 rounded-full p-2 flex-shrink-0">
+                            <i class="fas fa-exclamation-circle text-red-600"></i>
+                        </div>
+                        <div class="flex-1">
+                            <p class="font-semibold mb-2">Terdapat kesalahan:</p>
+                            <ul class="list-disc list-inside space-y-1 text-sm">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    </div>
+                </div>
             </div>
         @endif
 
         @if (session('error'))
-            <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded mb-6">
-                {{ session('error') }}
+            <div class="mb-6 animate-fade-in">
+                <div class="glass-effect border-l-4 border-red-500 text-red-700 px-6 py-4 rounded-xl shadow-sm flex items-center gap-3">
+                    <div class="bg-red-100 rounded-full p-2">
+                        <i class="fas fa-times text-red-600"></i>
+                    </div>
+                    <span class="font-medium">{{ session('error') }}</span>
+                </div>
             </div>
         @endif
 
-        <div class="bg-white rounded-lg shadow p-6">
-            <form action="{{ route('kelas.update', $kelas) }}" method="POST">
-                @csrf
-                @method('PUT')
+        <!-- Form Card -->
+        <div class="glass-effect rounded-2xl shadow-sm border border-gray-100 overflow-hidden animate-fade-in form-card">
+            <div class="p-8">
+                <form action="{{ route('kelas.update', $kelas) }}" method="POST" id="editForm">
+                    @csrf
+                    @method('PUT')
 
-                <div class="mb-6">
-                    <label for="nama_kelas" class="block text-sm font-medium text-gray-700 mb-2">
-                        Nama Kelas <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" id="nama_kelas" name="nama_kelas"
-                        value="{{ old('nama_kelas', $kelas->nama_kelas) }}"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200"
-                        placeholder="Contoh: XI RPL 1" required>
-                    <p class="mt-1 text-sm text-gray-500">Masukkan nama kelas (unik)</p>
-                </div>
+                    <!-- Nama Kelas -->
+                    <div class="mb-6">
+                        <label for="nama_kelas" class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-chalkboard-teacher text-indigo-500 mr-2"></i>
+                            Nama Kelas <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text"
+                            id="nama_kelas"
+                            name="nama_kelas"
+                            value="{{ old('nama_kelas', $kelas->nama_kelas) }}"
+                            class="input-focus w-full px-5 py-4 bg-white border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 transition-all duration-200 text-gray-900 placeholder-gray-400 font-medium"
+                            placeholder="Contoh: XI RPL 1"
+                            required>
+                        <p class="mt-2 text-sm text-gray-500 flex items-center gap-2">
+                            <i class="fas fa-info-circle text-gray-400"></i>
+                            Masukkan nama kelas yang unik
+                        </p>
+                    </div>
 
-                <div class="mb-6">
-                    <label for="ruang_kelas" class="block text-sm font-medium text-gray-700 mb-2">
-                        Ruangan Kelas <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" id="ruang_kelas" name="ruang_kelas"
-                        value="{{ old('ruang_kelas', $kelas->ruang_kelas) }}"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200"
-                        placeholder="Contoh: Ruangan 31" required>
-                    <p class="mt-1 text-sm text-gray-500">Masukkan ruangan</p>
-                </div>
+                    <!-- Ruang Kelas -->
+                    <div class="mb-6">
+                        <label for="ruang_kelas" class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-door-open text-blue-500 mr-2"></i>
+                            Ruang Kelas <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text"
+                            id="ruang_kelas"
+                            name="ruang_kelas"
+                            value="{{ old('ruang_kelas', $kelas->ruang_kelas) }}"
+                            class="input-focus w-full px-5 py-4 bg-white border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 transition-all duration-200 text-gray-900 placeholder-gray-400 font-medium"
+                            placeholder="Contoh: Ruangan 31"
+                            required>
+                        <p class="mt-2 text-sm text-gray-500 flex items-center gap-2">
+                            <i class="fas fa-info-circle text-gray-400"></i>
+                            Masukkan nomor atau nama ruangan
+                        </p>
+                    </div>
 
-                <div class="mb-6">
-                    <label for="wali_kelas" class="block text-sm font-medium text-gray-700 mb-2">
-                        Wali Kelas <span class="text-red-500">*</span>
-                    </label>
-                    <input type="text" id="wali_kelas" name="wali_kelas"
-                        value="{{ old('wali_kelas', $kelas->wali_kelas) }}"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition duration-200"
-                        placeholder="Contoh: Bu Siti Rahayu" required>
-                    <p class="mt-1 text-sm text-gray-500">Masukkan nama wali kelas</p>
-                </div>
+                    <!-- Wali Kelas -->
+                    <div class="mb-8">
+                        <label for="wali_kelas" class="block text-sm font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-user-tie text-emerald-500 mr-2"></i>
+                            Wali Kelas <span class="text-red-500">*</span>
+                        </label>
+                        <input type="text"
+                            id="wali_kelas"
+                            name="wali_kelas"
+                            value="{{ old('wali_kelas', $kelas->wali_kelas) }}"
+                            class="input-focus w-full px-5 py-4 bg-white border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 transition-all duration-200 text-gray-900 placeholder-gray-400 font-medium"
+                            placeholder="Contoh: Bu Siti Rahayu"
+                            required>
+                        <p class="mt-2 text-sm text-gray-500 flex items-center gap-2">
+                            <i class="fas fa-info-circle text-gray-400"></i>
+                            Masukkan nama wali kelas
+                        </p>
+                    </div>
 
-                <div class="flex justify-end space-x-4 pt-4">
-                    <a href="{{ route('kelas.index', $kelas) }}"
-                        class="px-6 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 transition duration-200 font-medium">
-                        Batal
-                    </a>
-                    <button type="submit"
-                        class="px-6 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition duration-200 font-medium">
-                        <i class="fas fa-save mr-2"></i>Update
-                    </button>
-                </div>
-            </form>
+                    <!-- Action Buttons -->
+                    <div class="flex items-center justify-end gap-3 pt-6 border-t border-gray-200">
+                        <a href="{{ route('kelas.index') }}"
+                            class="px-6 py-3 bg-gray-100 text-gray-700 rounded-xl hover:bg-gray-200 transition-all duration-200 font-medium flex items-center gap-2">
+                            <i class="fas fa-times"></i>
+                            <span>Batal</span>
+                        </a>
+                        <button type="submit"
+                            class="px-6 py-3 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl transition-all duration-200 shadow-lg shadow-indigo-500/30 hover:shadow-xl hover:shadow-indigo-500/40 font-medium flex items-center gap-2">
+                            <i class="fas fa-save"></i>
+                            <span>Update Kelas</span>
+                        </button>
+                    </div>
+                </form>
+            </div>
         </div>
+
+        <!-- Info Card -->
+        <div class="mt-6 glass-effect rounded-2xl p-5 border border-gray-100 animate-fade-in">
+            <div class="flex items-start gap-3">
+                <div class="bg-amber-100 rounded-lg p-2 flex-shrink-0">
+                    <i class="fas fa-lightbulb text-amber-600"></i>
+                </div>
+                <div>
+                    <p class="text-sm font-semibold text-gray-900 mb-1">Tips:</p>
+                    <p class="text-sm text-gray-600">Pastikan nama kelas yang Anda masukkan belum digunakan oleh kelas lain untuk menghindari duplikasi data.</p>
+                </div>
+            </div>
+        </div>
+
     </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Auto-hide alerts
+            const alerts = document.querySelectorAll('.border-l-4');
+            alerts.forEach(alert => {
+                setTimeout(() => {
+                    alert.style.transition = 'all 0.5s ease';
+                    alert.style.opacity = '0';
+                    alert.style.transform = 'translateX(100%)';
+                    setTimeout(() => alert.remove(), 500);
+                }, 5000);
+            });
+
+            // Form validation feedback
+            const form = document.getElementById('editForm');
+            const inputs = form.querySelectorAll('input[required]');
+
+            inputs.forEach(input => {
+                input.addEventListener('invalid', function(e) {
+                    e.preventDefault();
+                    this.classList.add('border-red-500');
+                    this.classList.remove('border-gray-200');
+                });
+
+                input.addEventListener('input', function() {
+                    if (this.validity.valid) {
+                        this.classList.remove('border-red-500');
+                        this.classList.add('border-gray-200');
+                    }
+                });
+            });
+
+            // Submit button loading state
+            form.addEventListener('submit', function() {
+                const submitBtn = form.querySelector('button[type="submit"]');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i><span>Menyimpan...</span>';
+            });
+        });
+    </script>
 </body>
 
 </html>
