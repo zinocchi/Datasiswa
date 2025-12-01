@@ -25,7 +25,6 @@ return new class extends Migration
                   ->constrained('kelas')
                   ->onDelete('cascade');
             $table->timestamps();
-            $table->softDeletes();
         });
     }
 
@@ -35,7 +34,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('students', function (Blueprint $table) {
-            $table->softDeletes();
+            $table->dropIfExists('students');
         });
     }
 };

@@ -119,16 +119,18 @@ class StudentController extends Controller
 
     public function destroy(Student $student): RedirectResponse
     {
-        try {
-            $kelasNama = $student->kelas->nama_kelas;
-            $student->delete();
+          try {
+        $kelasNama = $student->kelas->nama_kelas;
 
-            return redirect()->route('students.index', ['kelas' => $kelasNama])
-                ->with('success', 'Data siswa berhasil dihapus.');
-        } catch (Exception $e) {
-            logger()->error('Error deleting student: ' . $e->getMessage());
-            return back()->with('error', 'Gagal menghapus data siswa.');
-        }
+        // Soft delete
+        $student->delete();
+
+        return redirect()->route('students.index', ['kelas' => $kelasNama])
+            ->with('success', 'Data siswa berhasil dihapus.');
+    } catch (Exception $e) {
+        logger()->error('Error deleting student: ' . $e->getMessage());
+        return back()->with('error', 'Gagal menghapus data siswa.');
+    }
     }
 
     public function show(Student $student): View

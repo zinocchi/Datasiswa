@@ -19,6 +19,7 @@
                 opacity: 0;
                 transform: translateY(20px);
             }
+
             to {
                 opacity: 1;
                 transform: translateY(0);
@@ -29,6 +30,7 @@
             from {
                 opacity: 0;
             }
+
             to {
                 opacity: 1;
             }
@@ -96,7 +98,8 @@
                             <i class="fas fa-arrow-left"></i>
                         </a>
                         <div class="h-8 w-px bg-gray-300"></div>
-                        <span class="text-sm text-gray-500 font-medium">Kelas {{ $kelasModel->nama_kelas ?? 'Tidak Diketahui' }}</span>
+                        <span class="text-sm text-gray-500 font-medium">Kelas
+                            {{ $kelasModel->nama_kelas ?? 'Tidak Diketahui' }}</span>
                     </div>
                     <h1 class="text-4xl font-bold text-gray-900 tracking-tight">Data Siswa</h1>
                 </div>
@@ -165,7 +168,8 @@
                     <input type="text" id="searchInput"
                         class="search-input w-full pl-14 pr-4 py-4 bg-white border-2 border-gray-200 rounded-xl focus:outline-none focus:border-indigo-500 transition-all duration-200 text-gray-900 placeholder-gray-400"
                         placeholder="Cari berdasarkan NIS, nama, atau jenis kelamin...">
-                    <div id="searchResultInfo" class="absolute inset-y-0 right-0 pr-5 flex items-center text-sm text-gray-500 hidden">
+                    <div id="searchResultInfo"
+                        class="absolute inset-y-0 right-0 pr-5 flex items-center text-sm text-gray-500 hidden">
                         <span id="visibleCount" class="font-semibold text-indigo-600">0</span>
                         <span class="mx-1">/</span>
                         <span>{{ $students->count() }}</span>
@@ -177,7 +181,8 @@
         <!-- Alert Messages -->
         @if (session('success'))
             <div class="mb-6 animate-fade-in">
-                <div class="glass-effect border-l-4 border-green-500 text-green-700 px-6 py-4 rounded-xl shadow-sm flex items-center gap-3">
+                <div
+                    class="glass-effect border-l-4 border-green-500 text-green-700 px-6 py-4 rounded-xl shadow-sm flex items-center gap-3">
                     <div class="bg-green-100 rounded-full p-2">
                         <i class="fas fa-check text-green-600"></i>
                     </div>
@@ -187,7 +192,8 @@
         @endif
         @if (session('error'))
             <div class="mb-6 animate-fade-in">
-                <div class="glass-effect border-l-4 border-red-500 text-red-700 px-6 py-4 rounded-xl shadow-sm flex items-center gap-3">
+                <div
+                    class="glass-effect border-l-4 border-red-500 text-red-700 px-6 py-4 rounded-xl shadow-sm flex items-center gap-3">
                     <div class="bg-red-100 rounded-full p-2">
                         <i class="fas fa-times text-red-600"></i>
                     </div>
@@ -197,7 +203,8 @@
         @endif
         @if (isset($error))
             <div class="mb-6 animate-fade-in">
-                <div class="glass-effect border-l-4 border-yellow-500 text-yellow-700 px-6 py-4 rounded-xl shadow-sm flex items-center gap-3">
+                <div
+                    class="glass-effect border-l-4 border-yellow-500 text-yellow-700 px-6 py-4 rounded-xl shadow-sm flex items-center gap-3">
                     <div class="bg-yellow-100 rounded-full p-2">
                         <i class="fas fa-exclamation-triangle text-yellow-600"></i>
                     </div>
@@ -212,19 +219,24 @@
                 <table class="min-w-full">
                     <thead>
                         <tr class="bg-gray-50 border-b border-gray-200">
-                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                 NIS
                             </th>
-                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                 Nama Lengkap
                             </th>
-                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                 Jenis Kelamin
                             </th>
-                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                 Kelas
                             </th>
-                            <th class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
+                            <th
+                                class="px-6 py-4 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">
                                 Aksi
                             </th>
                         </tr>
@@ -237,22 +249,26 @@
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center">
-                                        <div class="flex-shrink-0 h-10 w-10 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center text-white font-semibold">
+                                        <div
+                                            class="flex-shrink-0 h-10 w-10 bg-gradient-to-br from-indigo-400 to-indigo-600 rounded-full flex items-center justify-center text-white font-semibold">
                                             {{ strtoupper(substr($student->nama_lengkap, 0, 1)) }}
                                         </div>
                                         <div class="ml-4">
-                                            <div class="text-sm font-semibold text-gray-900">{{ $student->nama_lengkap }}</div>
+                                            <div class="text-sm font-semibold text-gray-900">
+                                                {{ $student->nama_lengkap }}</div>
                                         </div>
                                     </div>
                                 </td>
                                 <td class="px-6 py-4 whitespace-nowrap">
-                                    @if($student->jenis_kelamin == 'L')
-                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
+                                    @if ($student->jenis_kelamin == 'L')
+                                        <span
+                                            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-blue-100 text-blue-700">
                                             <i class="fas fa-mars mr-1.5"></i>
                                             Laki-laki
                                         </span>
                                     @else
-                                        <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-pink-100 text-pink-700">
+                                        <span
+                                            class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-pink-100 text-pink-700">
                                             <i class="fas fa-venus mr-1.5"></i>
                                             Perempuan
                                         </span>
@@ -273,14 +289,14 @@
                                             title="Edit">
                                             <i class="fas fa-pen text-sm"></i>
                                         </a>
-                                        <form action="{{ route('students.destroy', $student) }}" method="POST" class="inline">
+                                        <form action="{{ route('students.destroy', $student) }}" method="POST"
+                                            class="inline">
                                             @csrf
-                                            @method('DELETE')
                                             <button type="submit"
-                                                class="bg-red-500 hover:bg-red-600 text-white p-2.5 rounded-lg transition-all duration-200 btn-action"
+                                                class="bg-red-500 hover:bg-red-600 text-white p-2 rounded-lg transition duration-200"
                                                 title="Hapus"
                                                 onclick="return confirm('Apakah Anda yakin ingin menghapus data siswa {{ $student->nama_lengkap }}?')">
-                                                <i class="fas fa-trash text-sm"></i>
+                                                <i class="fas fa-trash"></i>
                                             </button>
                                         </form>
                                     </div>

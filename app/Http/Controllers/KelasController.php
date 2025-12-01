@@ -15,22 +15,24 @@ class KelasController extends Controller
     public function index(Request $request): View
     {
         try {
-            $query = Kelas::orderBy('nama_kelas');
+            $query = Kelas::withCount('siswa')->orderBy('nama_kelas');
 
             if ($request->has('search')) {
                 $search = $request->input('search');
                 $query->where('nama_kelas', 'like', '%' . $search . '%')
-                      ->orWhere('wali_kelas', 'like', '%' . $search . '%')
-                      ->orWhere('ruang_kelas', 'like', '%' . $search . '%');
+                    ->orWhere('wali_kelas', 'like', '%' . $search . '%')
+                    ->orWhere('ruang_kelas', 'like', '%' . $search . '%');
             }
 
             $semuaKelas = $query->get();
+            $trashedCount = Kelas::onlyTrashed()->count();
 
-            return view('kelas.index', compact('semuaKelas'));
+            return view('kelas.index', compact('semuaKelas', 'trashedCount'));
         } catch (Exception $e) {
             logger()->error('Error fetching kelas data: ' . $e->getMessage());
             return view('kelas.index', [
                 'semuaKelas' => collect(),
+                'trashedCount' => 0,
                 'error' => 'Gagal memuat data kelas'
             ]);
         }
@@ -39,13 +41,13 @@ class KelasController extends Controller
     public function trash(Request $request): View
     {
         try {
-            $query = Kelas::onlyTrashed()->orderBy('deleted_at', 'desc');
+            $query = Kelas::onlyTrashed()->withCount('siswa')->orderBy('deleted_at', 'desc');
 
             if ($request->has('search')) {
                 $search = $request->input('search');
                 $query->where('nama_kelas', 'like', '%' . $search . '%')
-                      ->orWhere('wali_kelas', 'like', '%' . $search . '%')
-                      ->orWhere('ruang_kelas', 'like', '%' . $search . '%');
+                    ->orWhere('wali_kelas', 'like', '%' . $search . '%')
+                    ->orWhere('ruang_kelas', 'like', '%' . $search . '%');
             }
 
             $trashedKelas = $query->get();
@@ -131,57 +133,69 @@ class KelasController extends Controller
 
         try {
             if ($deleteType === 'hard') {
+                // Hard delete - hapus permanen
                 DB::transaction(function () use ($kelas) {
-                    $kelas->siswa()->delete();
+                    // Hapus semua siswa yang terkait secara permanen
+                    $kelas->siswa()->forceDelete();
                     $kelas->forceDelete();
                 });
 
                 $message = 'Data kelas berhasil dihapus permanen beserta semua data siswa.';
-                $redirectRoute = 'kelas.index';
             } else {
+                // Soft delete
                 $kelas->delete();
                 $message = 'Data kelas berhasil dipindahkan ke trash.';
-                $redirectRoute = 'kelas.index';
             }
 
-            return redirect()->route($redirectRoute)
+            return redirect()->route('kelas.index')
                 ->with('success', $message);
-
         } catch (Exception $e) {
             logger()->error('Error deleting kelas: ' . $e->getMessage());
-            return back()->with('error', 'Gagal menghapus data kelas.');
+            return back()->with('error', 'Gagal menghapus data kelas: ' . $e->getMessage());
         }
     }
 
     public function restore($id): RedirectResponse
     {
         try {
-            $kelas = Kelas::onlyTrashed()->findOrFail($id);
-            $kelas->restore();
+            // CARI DI TRASH - gunakan onlyTrashed()
+            $kelas = Kelas::onlyTrashed()->where('id', $id)->firstOrFail();
+
+            // Restore kelas dan semua siswa yang terkait
+            DB::transaction(function () use ($kelas) {
+                $kelas->restore();
+                // Restore semua siswa yang terkait dengan kelas ini
+                Student::onlyTrashed()->where('kelas_id', $kelas->id)->restore();
+            });
 
             return redirect()->route('kelas.trash')
-                ->with('success', 'Kelas berhasil dikembalikan dari trash.');
+                ->with('success', 'Kelas ' . $kelas->nama_kelas . ' berhasil dikembalikan dari trash beserta semua data siswa.');
         } catch (Exception $e) {
             logger()->error('Error restoring kelas: ' . $e->getMessage());
-            return back()->with('error', 'Gagal mengembalikan data kelas.');
+            return redirect()->route('kelas.trash')
+                ->with('error', 'Gagal mengembalikan data kelas. Data tidak ditemukan di trash.');
         }
     }
 
     public function forceDelete($id): RedirectResponse
     {
         try {
-            $kelas = Kelas::onlyTrashed()->findOrFail($id);
+            // CARI DI TRASH - gunakan onlyTrashed()
+            $kelas = Kelas::onlyTrashed()->where('id', $id)->firstOrFail();
 
             DB::transaction(function () use ($kelas) {
+                // Hapus permanen siswa yang terkait
                 $kelas->siswa()->forceDelete();
+                // Hapus permanen kelas
                 $kelas->forceDelete();
             });
 
             return redirect()->route('kelas.trash')
-                ->with('success', 'Kelas berhasil dihapus permanen.');
+                ->with('success', 'Kelas ' . $kelas->nama_kelas . ' berhasil dihapus permanen beserta semua data siswa.');
         } catch (Exception $e) {
             logger()->error('Error force deleting kelas: ' . $e->getMessage());
-            return back()->with('error', 'Gagal menghapus permanen data kelas.');
+            return redirect()->route('kelas.trash')
+                ->with('error', 'Gagal menghapus permanen data kelas. Data tidak ditemukan di trash.');
         }
     }
 }

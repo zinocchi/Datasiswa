@@ -15,7 +15,6 @@ return new class extends Migration
             $table->string('wali_kelas', 255);
             $table->string('ruang_kelas', 50);
             $table->timestamps();
-            $table->softDeletes();
         });
 
     }
@@ -24,7 +23,7 @@ return new class extends Migration
     public function down(): void
     {
         Schema::table('kelas', function (Blueprint $table) {
-            $table->softDeletes();
+            $table->dropIfExists('kelas');
         });
     }
 };
